@@ -10,17 +10,25 @@ Install these releases, with these caps:
 
 | Package | Version | Cap in your `pyproject.toml` |
 | --- | --- | --- |
-| sdmxlib | 0.89.0 | `sdmxlib>=0.89,<0.90` |
-| statcatlib | 0.21.0 | `statcatlib[blob]>=0.21,<0.22` |
-| sdmxlib-rest | 0.11.0 | `sdmxlib-rest>=0.11,<0.12` |
+| sdmxlib | 0.96.1 | `sdmxlib>=0.96.1,<0.97` |
+| statcatlib | 0.23.0 | `statcatlib[blob]>=0.23,<0.24` |
+| sdmxlib-rest | 0.12.0 | `sdmxlib-rest>=0.12,<0.13` |
+
+These three releases install together on Python 3.14, which sdmxlib
+requires, with DuckDB 2.0.1.
 
 Every step below ran end to end on 2026-11-13 against a real storage account,
 with sdmxlib 0.88.0, statcatlib 0.19.0 and sdmxlib-rest 0.10.3 installed from
-PyPI into a fresh environment. Of the releases above, only statcatlib 0.21
-changes a format version: it writes search index format 4
-([version checks](architecture.md#version-checks)). Editions sealed with the
-earlier releases open unchanged, and search over them raises until each
-product is re-indexed ([Re-indexing for statcatlib 0.21](#re-indexing-for-statcatlib-021)).
+PyPI into a fresh environment. Of the releases since then, two change a format
+version ([version checks](architecture.md#version-checks)):
+
+- statcatlib 0.21 writes search index format 4, and search over a format 3
+  edition raises until the product is re-indexed
+  ([Re-indexing for statcatlib 0.21](#re-indexing-for-statcatlib-021)).
+- sdmxlib 0.96 moves the store schema from 2.52 to 2.54 and opens 2.54 only,
+  so every product is sealed again
+  ([Sealing again for sdmxlib 0.96](#sealing-again-for-sdmxlib-096)).
+
 Their changes that reach this guide:
 
 - sdmxlib 0.89 adds `tiers=` to `check_on_open`
@@ -38,6 +46,28 @@ Their changes that reach this guide:
   returns each label as an `sdmxlib.LocalisedString`, and writes search index
   format 4
   ([statcatlib's Upgrading, 0.21.0](https://statcat-suite.github.io/statcatlib/upgrading/#0210-labels-carry-their-language-and-search-index-format-4)).
+- sdmxlib 0.90 to 0.95 add the migration package, `sl.diff`, `sl.rewrite`
+  and FMR support, and keep the store schema at 2.52, so an edition sealed
+  with sdmxlib 0.89 opens unchanged. statcatlib 0.22 and sdmxlib-rest 0.11.2
+  adopt sdmxlib 0.95 and change no format.
+- sdmxlib-rest 0.11.1 returns a MetadataStructure's, a Metadataflow's and a
+  DSD's referenced structures for `references=children`, `descendants` and
+  `all`, where it returned none.
+- sdmxlib-rest 0.11.2 requires DuckDB 2.0.1, which fixes 2.0.0's hangs and
+  crashes at interpreter exit.
+- statcatlib 0.22 lets `statcat upload` and the release job sign with a
+  container SAS when `STATCAT_UNSAFE_AZURE_SAS` is set. Leave it unset: the
+  identities below use workload identity only.
+- sdmxlib 0.96 stores `MetadataConstraint`, `ReportingTaxonomy` and
+  `ReportingTaxonomyMap` (store schema 2.54), and labels a code with no name
+  in the requested language in another language its name holds, where it used
+  the code's id. sdmxlib-rest 0.12's SDMX-CSV `<dim>_label` columns change for
+  such codes
+  ([sdmxlib's Upgrading](https://statcat-suite.github.io/sdmxlib/upgrading/)).
+- sdmxlib 0.96.1 upgrades a copy of a 2.52 store to 2.54 in place, and
+  statcatlib 0.23 uses it to seal each product again from its live 2.52
+  edition, with no sources. statcatlib 0.23 refuses a format 3 search index
+  ([statcatlib's Upgrading, 0.23.0](https://statcat-suite.github.io/statcatlib/upgrading/#0230-sdmxlib-0961-every-edition-sealed-again-from-its-252-edition-and-search-index-format-3-refused)).
 
 Every suite library is pre-1.0, so cap each one below its next minor
 ([conventions](conventions.md#dependencies)), and raise a cap in the pull
@@ -185,7 +215,7 @@ Inventory version records it.
 
 ## 3. Serve from a pod
 
-A pod serves the live edition of a product in four steps. sdmxlib-rest 0.11
+A pod serves the live edition of a product in four steps. sdmxlib-rest 0.12
 serves one edition per process. Phase 6 of the sharded catalog builds
 StatCat-Suite/statcat-serve, which routes many products across pods, so keep
 the code below small and replace it when statcat-serve ships.
@@ -356,6 +386,42 @@ lazy-tier file, such as the search index under `search/`. A pod that holds the
 required tier alone calls `check_on_open(..., tiers=("required",))` before it
 reports ready (sdmxlib 0.89, StatCat-Suite/sdmxlib#384).
 
+## Sealing again for sdmxlib 0.96
+
+sdmxlib 0.96 opens a store at schema 2.54 only, and raises `StoreSchemaError`
+for an edition sealed at 2.52 by sdmxlib 0.95 or earlier. The Inventory
+records each edition's schema, and a reader sees only the editions at its own,
+so a product sealed at 2.52 alone has no live edition for a statcatlib 0.23
+reader.
+
+statcatlib 0.23 seals each product again from its live 2.52 edition, with no
+sources: a working copy copies the edition's `metadata.duckdb`, upgrades the
+copy in place, and keeps every row and the product's search index options, so
+the seal reuses every stored vector. The new edition names the 2.52 edition as
+`previous`, and both stay live: statcatlib 0.22 readers see the 2.52 edition,
+statcatlib 0.23 readers the 2.54 one. Upgrade in this order:
+
+1. Upgrade the release job and every producer that runs `statcat upload` to
+   statcatlib 0.23. Each release job checks references against the structure
+   editions it can open: 0.23's refuses a 2.52 structure edition, and 0.22's a
+   2.54 one.
+2. Seal every product again, structure products before the data products that
+   refer to them, then upload the editions and run the release job. A product
+   whose newest 2.52 edition is embargoed waits until that edition is released
+   or cancelled.
+3. Upgrade the readers: the pods, to sdmxlib 0.96.1, statcatlib 0.23 and
+   sdmxlib-rest 0.12, and any `EmbargoReader` service. A pod upgraded before
+   its product is sealed again gets `KeyError` from `head`.
+
+The 2.52 entries stay live until they are superseded, which the sharded
+catalog spec's
+[§9.2 step 5](https://statcat-suite.github.io/sdmxlib/design/sharded-bundle-catalog/#92-rollout-procedure-for-a-schema-bump)
+does once the old pod image's rollback window closes. Neither library has an
+operation for that step yet (StatCat-Suite/sdmxlib#515), so the release job
+keeps the 2.52 entries and their files.
+[statcatlib's Upgrading, 0.23.0](https://statcat-suite.github.io/statcatlib/upgrading/#0230-sdmxlib-0961-every-edition-sealed-again-from-its-252-edition-and-search-index-format-3-refused)
+gives the loop that seals every product of a catalog again.
+
 ## Re-indexing for statcatlib 0.21
 
 statcatlib 0.21 writes search index format 4 and opens formats 3 and 4. Over
@@ -372,6 +438,9 @@ A product whose newest edition is embargoed waits until that edition is
 released or cancelled, because a working copy starts from the live edition.
 The `statcat` schema, the `statcat` section and the Inventory do not change,
 so no product is re-ingested.
+statcatlib 0.23 refuses a format 3 index, so a catalog that still holds one
+re-indexes with statcatlib 0.21 or 0.22 before it seals again for sdmxlib
+0.96.
 [statcatlib's Upgrading, 0.21.0](https://statcat-suite.github.io/statcatlib/upgrading/#0210-labels-carry-their-language-and-search-index-format-4)
 gives a loop over every product of a catalog directory and lists the API
 changes: `lang=` is required on every label, filter and search call, labels
@@ -386,12 +455,14 @@ are `LocalisedString`s, and bulk results carry `gaps`.
 | A missing blob raises `FileNotFoundError` from `obstore.get` | Return `None` for it in your `Fetch`, so the reader takes the absence as a fact |
 | `head` raises `KeyError` for a product with nothing live | Answer 404 for that product's dataflows |
 | An edition sealed with statcatlib 0.16 or earlier | The fold refuses it with `lifecycle`; seal it again with 0.17 or later |
+| A pod on sdmxlib 0.96 finds no live edition for a product sealed at 2.52 | Seal the product again before you upgrade the pods |
 
 ## Checklist
 
-1. Pin sdmxlib 0.89, statcatlib 0.21 and sdmxlib-rest 0.11 with the caps
-   above, in every reader and producer, before any product seals a version 4
-   search index. Then re-index each existing product once.
+1. Pin sdmxlib 0.96.1, statcatlib 0.23 and sdmxlib-rest 0.12 with the caps
+   above. For a catalog sealed with earlier releases, upgrade the release job
+   and producers first, seal each product again, then upgrade the readers
+   ([Sealing again for sdmxlib 0.96](#sealing-again-for-sdmxlib-096)).
 2. Rebuild every dataset as a product with statcatlib 0.17 or later, with its
    structure products.
 3. Create the custom access-check role and the four identities.

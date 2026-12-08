@@ -149,19 +149,19 @@ replacement.
 
 Each format an edition or the Inventory holds records its version, and a
 reader that meets a version it does not read refuses the document instead of
-misreading it. The versions below are those of sdmxlib 0.89.0, statcatlib
-0.21.0 and sdmxlib-rest 0.11.0:
+misreading it. The versions below are those of sdmxlib 0.96.1, statcatlib
+0.23.0 and sdmxlib-rest 0.12.0:
 
 | Recorded in | Version of | At | Refused by |
 | --- | --- | --- | --- |
 | `manifest.json`'s `format_version` | sdmxlib's edition manifest | `"3.0"` | sdmxlib, which reads any `3.x` (`ManifestError`) |
-| `sdmx._meta` and the manifest's `schema_version` | sdmxlib's store schema | `"2.52"` | sdmxlib (`StoreSchemaError`), and through it statcatlib's `Product.view()` |
+| `sdmx._meta` and the manifest's `schema_version` | sdmxlib's store schema | `"2.54"` | sdmxlib (`StoreSchemaError`), which opens 2.54 only; statcatlib 0.23 reads only the Inventory entries at 2.54, and seals a product's 2.52 edition again by upgrading a copy of its store (sdmxlib 0.96.1) |
 | `catalog.json`'s `format_version` | sdmxlib's catalog document | `"1.0"`, or `"2.0"` once a catalog opts in to history expiry | sdmxlib's Inventory reader, which reads any `1.x` or `2.x` (`InventoryError`) |
 | Each Inventory root's and leaf's `format_version` | sdmxlib's Inventory format | `"1.2"` | sdmxlib's Inventory reader, which reads any `1.x` (`InventoryError`) |
 | `inventory/HISTORY`'s and each history segment's `format_version` | sdmxlib's history format | `"1.0"` | sdmxlib's Inventory reader, which reads any `1.x` (`InventoryError`) |
 | The manifest's `extensions.statcat.format` | statcatlib's `statcat` section | `3` | statcatlib's `check_catalog` |
 | `statcat._meta` | statcatlib's catalog schema | `"2.2"` | statcatlib's `Product.view()` and `Product.working_copy()` |
-| `search/index.json`'s `version` | statcatlib's search index manifest | `4` | statcatlib 0.21's `Product.view()` and `Product.working_copy()`, which open versions 3 and 4 and refuse search over a version 3 index (`IncompatibleCatalogError`) until the product is re-indexed; statcatlib 0.20 refuses version 4 |
+| `search/index.json`'s `version` | statcatlib's search index manifest | `4` | statcatlib's `Product.view()` and `Product.working_copy()`: 0.23 opens version 4 only (`IncompatibleCatalogError`); 0.21 and 0.22 open version 3 but refuse search over it; 0.20 refuses version 4 |
 
 A minor version of the manifest or the Inventory format only adds optional
 fields. Any other change to these versions means sealing new editions at the
