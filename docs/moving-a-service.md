@@ -10,8 +10,8 @@ Install these releases, with these caps:
 
 | Package | Version | Cap in your `pyproject.toml` |
 | --- | --- | --- |
-| sdmxlib | 0.96.1 | `sdmxlib>=0.96.1,<0.97` |
-| statcatlib | 0.23.0 | `statcatlib[blob]>=0.23,<0.24` |
+| sdmxlib | 0.96.2 | `sdmxlib>=0.96.2,<0.97` |
+| statcatlib | 0.23.1 | `statcatlib[blob]>=0.23.1,<0.24` |
 | sdmxlib-rest | 0.12.0 | `sdmxlib-rest>=0.12,<0.13` |
 
 These three releases install together on Python 3.14, which sdmxlib
@@ -68,6 +68,10 @@ Their changes that reach this guide:
   statcatlib 0.23 uses it to seal each product again from its live 2.52
   edition, with no sources. statcatlib 0.23 refuses a format 3 search index
   ([statcatlib's Upgrading, 0.23.0](https://statcat-suite.github.io/statcatlib/upgrading/#0230-sdmxlib-0961-every-edition-sealed-again-from-its-252-edition-and-search-index-format-3-refused)).
+- sdmxlib 0.96.2 adds the Inventory rule that supersedes a product's live
+  entries at an old store schema, and statcatlib 0.23.1 runs it as
+  `statcat admin supersede-schema`
+  ([Sealing again for sdmxlib 0.96](#sealing-again-for-sdmxlib-096), step 4).
 
 Every suite library is pre-1.0, so cap each one below its next minor
 ([conventions](conventions.md#dependencies)), and raise a cap in the pull
@@ -208,6 +212,7 @@ No identity holds an account key or a SAS.
 | `statcat admin release <url> <product> <edition> --reason …` | Makes an embargoed edition live now |
 | `statcat admin rollback <url> <product> --reason …` | Withdraws the live edition and makes the superseded one live again |
 | `statcat admin embargo <url> on\|off --reason …` | Holds or resumes every automatic release |
+| `statcat admin supersede-schema <url> <schema> --reason … [--dry-run]` | Supersedes every product's live entry at an old store schema, after a schema rollout |
 | `statcat gc <url> --config … --dry-run` | Plans what GC would delete; drop `--dry-run` to delete |
 
 Run them under the release identity and name yourself in `--reason`; the
@@ -409,16 +414,25 @@ statcatlib 0.23 readers the 2.54 one. Upgrade in this order:
    refer to them, then upload the editions and run the release job. A product
    whose newest 2.52 edition is embargoed waits until that edition is released
    or cancelled.
-3. Upgrade the readers: the pods, to sdmxlib 0.96.1, statcatlib 0.23 and
+3. Upgrade the readers: the pods, to sdmxlib 0.96.2, statcatlib 0.23.1 and
    sdmxlib-rest 0.12, and any `EmbargoReader` service. A pod upgraded before
    its product is sealed again gets `KeyError` from `head`.
+4. Once every reader runs statcatlib 0.23 and the old pod image's rollback
+   window has closed, supersede the 2.52 entries
+   ([§9.2 step 5](https://statcat-suite.github.io/sdmxlib/design/sharded-bundle-catalog/#92-rollout-procedure-for-a-schema-bump)),
+   under the release identity:
 
-The 2.52 entries stay live until they are superseded, which the sharded
-catalog spec's
-[§9.2 step 5](https://statcat-suite.github.io/sdmxlib/design/sharded-bundle-catalog/#92-rollout-procedure-for-a-schema-bump)
-does once the old pod image's rollback window closes. Neither library has an
-operation for that step yet (StatCat-Suite/sdmxlib#515), so the release job
-keeps the 2.52 entries and their files.
+   ```bash
+   statcat admin supersede-schema az://<container>/<prefix> 2.52 --reason "end the 2.54 rollout" --dry-run
+   statcat admin supersede-schema az://<container>/<prefix> 2.52 --reason "end the 2.54 rollout"
+   ```
+
+   The command writes one Inventory version and prints each entry it
+   supersedes. It refuses a product whose only live entry is at 2.52, prints
+   it as `REFUSED`, and exits 1; seal that product again and rerun. The
+   release job retires the superseded entries after the retention window, and
+   GC then deletes their files. `statcat admin rollback` cannot bring a 2.52
+   entry back once it is superseded.
 [statcatlib's Upgrading, 0.23.0](https://statcat-suite.github.io/statcatlib/upgrading/#0230-sdmxlib-0961-every-edition-sealed-again-from-its-252-edition-and-search-index-format-3-refused)
 gives the loop that seals every product of a catalog again.
 
@@ -459,9 +473,10 @@ are `LocalisedString`s, and bulk results carry `gaps`.
 
 ## Checklist
 
-1. Pin sdmxlib 0.96.1, statcatlib 0.23 and sdmxlib-rest 0.12 with the caps
+1. Pin sdmxlib 0.96.2, statcatlib 0.23.1 and sdmxlib-rest 0.12 with the caps
    above. For a catalog sealed with earlier releases, upgrade the release job
-   and producers first, seal each product again, then upgrade the readers
+   and producers first, seal each product again, upgrade the readers, then
+   supersede the 2.52 entries
    ([Sealing again for sdmxlib 0.96](#sealing-again-for-sdmxlib-096)).
 2. Rebuild every dataset as a product with statcatlib 0.17 or later, with its
    structure products.
