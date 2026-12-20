@@ -5,11 +5,11 @@ default:
 
 # Serve the site locally with live reload
 docs-serve:
-    uv run mkdocs serve
+    uv run zensical serve
 
-# Build the site; --strict fails on broken links and pages missing from the nav
+# Build the site; --strict fails on a link to a missing page or heading
 docs-build:
-    uv run mkdocs build --strict
+    uv run zensical build --strict
 
 # Guard: no question headings, no banned hook phrases (CLAUDE.md "Writing style")
 check-prose:

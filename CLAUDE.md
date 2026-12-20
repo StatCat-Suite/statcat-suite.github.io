@@ -1,9 +1,9 @@
 # statcat-suite.github.io
 
-The StatCat Suite docs hub: a Material for MkDocs site served at the root of
-https://statcat-suite.github.io/. The project sites (sdmxlib, statcatlib,
-sdmxlib-rest, statcat-serve) are built and deployed from their own repositories and served
-under their own paths on the same domain.
+The StatCat Suite docs hub: a site built with Zensical from `mkdocs.yml`,
+served at the root of https://statcat-suite.github.io/. The project sites
+(sdmxlib, statcatlib, sdmxlib-rest, statcat-serve) are built and deployed from
+their own repositories and served under their own paths on the same domain.
 
 ## What lives here
 
@@ -84,7 +84,7 @@ suite design first.
   releases. The session here reviews the PR against the issue and the design
   before reporting it to the owner. Any other change the projects need goes
   in an issue on the project's repository.
-- `just ci` is the gate: prose check, block check, `mkdocs build --strict`.
+- `just ci` is the gate: prose check, block check, `zensical build --strict`.
   The Pages workflow runs the same recipe before it deploys.
 
 ## Git / GitHub

@@ -7,9 +7,11 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    # The same floor as statcatlib's and sdmxlib's docs builds, so the hub
-    # renders with the theme release the project sites use.
-    "mkdocs-material>=9.8.3",
+    # Zensical builds from mkdocs.yml. The same bounds as every project's docs
+    # build, so the hub renders with the theme release the project sites use.
+    # The bound below 0.2 is the dependency cap for a pre-1.0 release
+    # (docs/conventions.md).
+    "zensical>=0.1.7,<0.2",
 ]
 
 [tool.uv]
