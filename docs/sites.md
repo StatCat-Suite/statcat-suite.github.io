@@ -17,8 +17,9 @@ sites share a domain with no proxy. Search covers one site at a time.
 
 ## What every site shares
 
-Every site uses Material for MkDocs with the same configuration block, so the
-sites share one look and link back to the hub:
+Every site builds with Zensical from its `mkdocs.yml`, and every `mkdocs.yml`
+carries the same configuration block, so the sites share one look and link
+back to the hub:
 
 - **One stylesheet,** served by this hub at
   `https://statcat-suite.github.io/assets/stylesheets/statcat.css`. Every site
@@ -34,7 +35,7 @@ sites share one look and link back to the hub:
 - **One set of Markdown extensions,** including Mermaid diagrams, so a page
   renders the same on every site.
 - **Strict builds** that also fail on a link to a missing heading
-  (`validation.links.anchors: warn` with `mkdocs build --strict`).
+  (`validation.links.anchors: warn` with `zensical build --strict`).
 
 ## The block
 
@@ -114,8 +115,10 @@ nav:
 ```
 
 A project adds what is its own after the block: its `nav`, plugins such as
-`mkdocstrings`, extra Markdown extensions, and `hooks`. A project-specific
-stylesheet goes in `extra_css` after the suite's, so it can override it.
+`mkdocstrings` and extra Markdown extensions. Zensical runs no MkDocs
+`hooks`, so a project that rewrites page text does it in a Markdown
+extension. A project-specific stylesheet goes in `extra_css` after the
+suite's, so it can override it.
 
 ## Linking between sites
 
