@@ -149,14 +149,14 @@ replacement.
 
 Each format an edition or the Inventory holds records its version, and a
 reader that meets a version it does not read refuses the document instead of
-misreading it. The versions below are those of sdmxlib 0.100.1, statcatlib
-0.24.0 and sdmxlib-rest 0.13.0:
+misreading it. The versions below are those of sdmxlib 0.100.3, statcatlib
+0.25.0 and sdmxlib-rest 0.13.0:
 
 | Recorded in | Version of | At | Refused by |
 | --- | --- | --- | --- |
 | `manifest.json`'s `format_version` | sdmxlib's edition manifest | `"3.0"` | sdmxlib, which reads any `3.x` (`ManifestError`) |
-| `sdmx._meta` and the manifest's `schema_version` | sdmxlib's store schema | `"2.55"` | sdmxlib (`StoreSchemaError`), which opens 2.55 only; statcatlib 0.24 reads only the Inventory entries at 2.55, and seals a product's 2.54 edition again by upgrading a copy of its store |
-| The manifest's `canonical_form` | sdmxlib's canonical text that fingerprints hash | `"2"` | sdmxlib's `check_edition`, which compares no fingerprints across forms; statcatlib 0.24's release job, which refuses a candidate at another form (`canonical-form`) |
+| `sdmx._meta` and the manifest's `schema_version` | sdmxlib's store schema | `"2.55"` | sdmxlib (`StoreSchemaError`), which opens 2.55 only; statcatlib 0.25 reads only the Inventory entries at 2.55, and seals a product's 2.54 edition again by upgrading a copy of its store |
+| The manifest's `canonical_form`, copied into each Inventory leaf entry | sdmxlib's canonical text that fingerprints hash | `"2"` | sdmxlib's `check_edition`, which compares no fingerprints across forms; statcatlib 0.25's release job, which refuses a candidate at another form (`canonical-form`) |
 | `catalog.json`'s `format_version` | sdmxlib's catalog document | `"1.0"`, or `"2.0"` once a catalog opts in to history expiry | sdmxlib's Inventory reader, which reads any `1.x` or `2.x` (`InventoryError`) |
 | Each Inventory root's and leaf's `format_version` | sdmxlib's Inventory format | `"1.2"` | sdmxlib's Inventory reader, which reads any `1.x` (`InventoryError`) |
 | `inventory/HISTORY`'s and each history segment's `format_version` | sdmxlib's history format | `"1.0"` | sdmxlib's Inventory reader, which reads any `1.x` (`InventoryError`) |

@@ -10,8 +10,8 @@ Install these releases, with these caps:
 
 | Package | Version | Cap in your `pyproject.toml` |
 | --- | --- | --- |
-| sdmxlib | 0.100.1 | `sdmxlib>=0.100.1,<0.101` |
-| statcatlib | 0.24.0 | `statcatlib[blob]>=0.24,<0.25` |
+| sdmxlib | 0.100.3 | `sdmxlib>=0.100.3,<0.101` |
+| statcatlib | 0.25.0 | `statcatlib[blob]>=0.25,<0.26` |
 | sdmxlib-rest | 0.13.0 | `sdmxlib-rest>=0.13,<0.14` |
 
 These three releases install together on Python 3.14, which sdmxlib
@@ -88,6 +88,15 @@ Their changes that reach this guide:
   recomputes a data product's `partial_of` against the structure editions at
   form 2
   ([statcatlib's Upgrading, 0.24.0](https://statcat-suite.github.io/statcatlib/upgrading/#0240-sdmxlib-01001-store-schema-255-and-canonical-form-2)).
+- sdmxlib 0.100.3 adds `canonical_form` to each Inventory leaf entry, copied
+  from the edition's manifest, and statcatlib 0.25 fills it and reads an
+  entry's form from it. The Inventory format stays 1.2.
+- statcatlib 0.25 uses httpx2 in place of httpx. On Linux, httpx2 verifies
+  TLS against OpenSSL's default CA file or directory, where httpx used
+  `certifi`'s bundle, so a pod image needs a CA bundle (Debian's
+  `ca-certificates` package) or `SSL_CERT_FILE` naming one. A log handler or
+  filter set on the `httpx` logger goes on the `httpx2` logger
+  ([statcatlib's Upgrading, 0.25.0](https://statcat-suite.github.io/statcatlib/upgrading/#0250-httpx2-in-place-of-httpx-and-the-canonical-form-in-each-leaf-entry)).
 
 Every suite library is pre-1.0, so cap each one below its next minor
 ([conventions](conventions.md#dependencies)), and raise a cap in the pull
@@ -423,17 +432,17 @@ naming the codelist; `Catalog.seal` seals a batch's structure products first.
 Upgrade in this order:
 
 1. Upgrade the release job and every producer that runs `statcat upload` to
-   statcatlib 0.24. Its release job refuses an edition at form 1
+   statcatlib 0.25. Its release job refuses an edition at form 1
    (`canonical-form`), and statcatlib 0.23's job refuses a 2.55 edition.
 2. Seal every product again, structure products before data products, then
    upload the editions and run the release job. Upload the structure editions
    before the data editions, or release them in the same run. A product whose
    newest 2.54 edition is embargoed waits until that edition is released or
    cancelled.
-3. Upgrade the readers: the pods, to sdmxlib 0.100.1, statcatlib 0.24 and
+3. Upgrade the readers: the pods, to sdmxlib 0.100.3, statcatlib 0.25 and
    sdmxlib-rest 0.13, and any `EmbargoReader` service. A pod upgraded before
    its product is sealed again gets `KeyError` from `head`.
-4. Once every reader runs statcatlib 0.24 and the old pod image's rollback
+4. Once every reader runs statcatlib 0.24 or later and the old pod image's rollback
    window has closed, supersede the 2.54 entries under the release identity:
 
    ```bash
@@ -528,7 +537,7 @@ are `LocalisedString`s, and bulk results carry `gaps`.
 
 ## Checklist
 
-1. Pin sdmxlib 0.100.1, statcatlib 0.24 and sdmxlib-rest 0.13 with the caps
+1. Pin sdmxlib 0.100.3, statcatlib 0.25 and sdmxlib-rest 0.13 with the caps
    above. For a catalog sealed with earlier releases, upgrade the release job
    and producers first, seal each product again, upgrade the readers, then
    supersede the 2.54 entries
