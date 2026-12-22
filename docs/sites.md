@@ -10,6 +10,7 @@ versioned with its code, under one domain:
 | statcatlib | `https://statcat-suite.github.io/statcatlib/` | `StatCat-Suite/statcatlib` |
 | sdmxlib-rest | `https://statcat-suite.github.io/sdmxlib-rest/` | `StatCat-Suite/sdmxlib-rest` |
 | statcat-serve | `https://statcat-suite.github.io/statcat-serve/` | `StatCat-Suite/statcat-serve` |
+| sdmxlib-migrate | `https://statcat-suite.github.io/sdmxlib-migrate/` | `StatCat-Suite/sdmxlib-migrate` |
 
 GitHub Pages serves the organisation's `statcat-suite.github.io` repository
 at the domain root and each project's Pages under its repository name, so the
