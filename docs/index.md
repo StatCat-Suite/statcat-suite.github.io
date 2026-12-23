@@ -47,8 +47,9 @@ it:
 | **statcatlib** | A queryable catalog engine for DCAT-AP, StatDCAT-AP, CKAN and SDMX: catalog records linked to sdmxlib's structures, with full-text and vector search. Seals editions and writes the Inventory. | [Site](https://statcat-suite.github.io/statcatlib/) | [GitHub](https://github.com/StatCat-Suite/statcatlib) |
 | **sdmxlib-rest** | A generic SDMX-REST HTTP surface over an sdmxlib `LocalRegistry`, with seams for everything catalog-specific. Serves editions. | [Site](https://statcat-suite.github.io/sdmxlib-rest/) | [GitHub](https://github.com/StatCat-Suite/sdmxlib-rest) |
 | **statcat-serve** | The serving program for a catalog of many products: it routes each request to the pod that holds the product's live edition, pulls editions from object storage, and stores rendered results. A skeleton until Phase 6 of the sharded catalog builds it. | [Site](https://statcat-suite.github.io/statcat-serve/) | [GitHub](https://github.com/StatCat-Suite/statcat-serve) |
+| **sdmxlib-migrate** | Migrates an SDMX catalogue to SDMX 3.0 and a registry such as FMR, on sdmxlib's migration planner: pull a source, assess it, answer the decisions, apply them and deploy. | [Site](https://statcat-suite.github.io/sdmxlib-migrate/) | [GitHub](https://github.com/StatCat-Suite/sdmxlib-migrate) |
 
-All four require Python 3.14. sdmxlib, statcatlib and sdmxlib-rest are published on PyPI, and statcat-serve has no release yet.
+All five require Python 3.14. sdmxlib, statcatlib and sdmxlib-rest are published on PyPI; statcat-serve has no release yet, and sdmxlib-migrate installs from its repository.
 
 ```mermaid
 graph LR
@@ -68,6 +69,9 @@ the Inventory are how they meet: statcatlib seals editions and records them
 in the Inventory, sdmxlib defines and checks both, and sdmxlib-rest serves
 the live edition. statcat-serve depends on all three, and none of them imports
 it.
+
+sdmxlib-migrate stands apart from the catalog: it is a command-line tool on
+sdmxlib alone, for moving a catalogue of structures from SDMX 2.1 to 3.0.
 
 ## Where to read next
 

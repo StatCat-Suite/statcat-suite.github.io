@@ -2,8 +2,9 @@
 
 The StatCat Suite docs hub: a site built with Zensical from `mkdocs.yml`,
 served at the root of https://statcat-suite.github.io/. The project sites
-(sdmxlib, statcatlib, sdmxlib-rest, statcat-serve) are built and deployed from
-their own repositories and served under their own paths on the same domain.
+(sdmxlib, statcatlib, sdmxlib-rest, statcat-serve, sdmxlib-migrate) are built
+and deployed from their own repositories and served under their own paths on
+the same domain.
 
 ## What lives here
 

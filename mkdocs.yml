@@ -86,6 +86,7 @@ nav:
       - statcatlib: https://statcat-suite.github.io/statcatlib/
       - sdmxlib-rest: https://statcat-suite.github.io/sdmxlib-rest/
       - statcat-serve: https://statcat-suite.github.io/statcat-serve/
+      - sdmxlib-migrate: https://statcat-suite.github.io/sdmxlib-migrate/
   - Documentation Sites: sites.md
   - Project Conventions: conventions.md
   - Design:
